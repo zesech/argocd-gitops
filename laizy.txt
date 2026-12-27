@@ -33,3 +33,5 @@ kubectl port-forward \
 -- start nginx
 kubectl get svc -n default
 kubectl port-forward svc/tradingmanager-store 8081:80
+
+kubectl port-forward -n default svc/nginx 8082:80
