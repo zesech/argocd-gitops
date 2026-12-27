@@ -1,0 +1,20 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: nginx-chart-validation-
+  namespace: default
+spec:
+  pipelineRef:
+    name: nginx-chart-validation
+  workspaces:
+    - name: source
+      volumeClaimTemplate:
+        metadata:
+          labels:
+            app.kubernetes.io/name: nginx-chart-validation
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi

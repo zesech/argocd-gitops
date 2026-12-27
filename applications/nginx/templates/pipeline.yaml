@@ -1,0 +1,63 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: nginx-chart-validation
+spec:
+  description: Clone and validate the nginx Helm chart.
+  params:
+    - name: repository
+      type: string
+      default: https://github.com/zesech/argocd-gitops.git
+    - name: revision
+      type: string
+      default: main
+    - name: chart-path
+      type: string
+      default: applications/nginx
+  workspaces:
+    - name: source
+  tasks:
+    - name: validate-chart
+      params:
+        - name: repository
+          value: $(params.repository)
+        - name: revision
+          value: $(params.revision)
+        - name: chart-path
+          value: $(params.chart-path)
+      workspaces:
+        - name: source
+          workspace: source
+      taskSpec:
+        params:
+          - name: repository
+            type: string
+          - name: revision
+            type: string
+          - name: chart-path
+            type: string
+        workspaces:
+          - name: source
+        steps:
+          - name: clone
+            image: alpine/git:2.47.2
+            env:
+              - name: REPOSITORY
+                value: $(params.repository)
+              - name: REVISION
+                value: $(params.revision)
+              - name: CLONE_DIR
+                value: $(workspaces.source.path)/repo
+            script: |
+              set -eu
+              git clone --depth 1 --single-branch \
+                --branch "$REVISION" "$REPOSITORY" "$CLONE_DIR"
+          - name: lint-and-render
+            image: alpine/helm:3.18.6
+            env:
+              - name: CHART_DIR
+                value: $(workspaces.source.path)/repo/$(params.chart-path)
+            script: |
+              set -eu
+              helm lint "$CHART_DIR"
+              helm template nginx "$CHART_DIR"
