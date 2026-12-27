@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: tradingmanager-store
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -13,7 +14,7 @@ spec:
         app: tradingmanager-store
     spec:
       containers:
-        - name: nginx
+        - name: tradingmanager-store
           image: nginx:stable
           ports:
             - containerPort: 80
