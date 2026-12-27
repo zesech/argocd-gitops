@@ -29,3 +29,7 @@ kubectl port-forward \
   kubectl get secret argocd-initial-admin-secret \
   -n argocd \
   -o jsonpath='{.data.password}' | base64 -d
+
+-- start nginx
+kubectl get svc -n default
+kubectl port-forward svc/tradingmanager-store 8081:80
